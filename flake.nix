@@ -134,27 +134,51 @@
         };
       };
 
+      # Additional home-manager users beyond the host's primary user
+      # (${username}). Unlike `mkHomeModule`, these bypass `aa.home` (whose
+      # options are aliased onto the primary user only) and populate
+      # `home-manager.users.<name>` directly.
+      mkExtraHome =
+        {
+          user,
+          path,
+          stateVersion ? "25.11",
+        }:
+        {
+          home-manager.users.${user} = {
+            imports = [ path ];
+            home.username = user;
+            home.homeDirectory = "/home/${user}";
+            home.stateVersion = stateVersion;
+            xdg.enable = true;
+          };
+        };
+
       mkNixosConfiguration =
         {
           system,
           hostPath,
           homePath,
+          extraHomes ? [ ],
         }:
         inputs.nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = specialArgs // {
             inherit system;
           };
-          modules = commonNixosModules ++ [
-            baseNixosModule
-            {
-              home-manager.extraSpecialArgs = specialArgs // {
-                inherit system;
-              };
-            }
-            (mkHomeModule homePath)
-            hostPath
-          ];
+          modules =
+            commonNixosModules
+            ++ [
+              baseNixosModule
+              {
+                home-manager.extraSpecialArgs = specialArgs // {
+                  inherit system;
+                };
+              }
+              (mkHomeModule homePath)
+            ]
+            ++ map mkExtraHome extraHomes
+            ++ [ hostPath ];
         };
 
       mkHomeConfiguration =
@@ -256,6 +280,12 @@
               system = "x86_64-linux";
               hostPath = ./systems/x86_64-linux/gospel;
               homePath = ./homes/x86_64-linux + "/alejandro@gospel";
+              extraHomes = [
+                {
+                  user = "stream";
+                  path = ./homes/x86_64-linux + "/stream@gospel";
+                }
+              ];
             };
             node = mkNixosConfiguration {
               system = "x86_64-linux";
