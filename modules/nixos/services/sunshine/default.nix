@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   namespace,
   ...
 }:
@@ -27,6 +28,31 @@ in
       enable = true;
       openFirewall = true;
     };
+
+    # Sunshine gives up at startup (and is not restarted) if it cannot
+    # enumerate a display, so wait for the compositor's virtual display
+    # (e.g. Hyprland's headless output on a headless host) before launching.
+    # Mirrors the monitor-count check used by the hypridle suspend script.
+    systemd.user.services.sunshine.serviceConfig.ExecStartPre =
+      pkgs.writeShellScript "sunshine-wait-for-display" ''
+        for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
+          count=$(${pkgs.hyprland}/bin/hyprctl monitors 2>/dev/null | ${pkgs.gnugrep}/bin/grep -c '^Monitor' || true)
+          if [ "$count" -gt 0 ]; then
+            exit 0
+          fi
+          ${pkgs.coreutils}/bin/sleep 1
+        done
+      '';
+
+    # Virtual DualShock/DualSense pads are created via uhid — used whenever a
+    # Moonlight client advertises a PlayStation controller. Without access to
+    # /dev/uhid, Sunshine logs "Gamepad ds5 is disabled due to Permission
+    # denied" and falls back to an Xbox 360 pad (Xbox glyphs everywhere).
+    boot.kernelModules = [ "uhid" ];
+    services.udev.extraRules = ''
+      # Sunshine virtual DualSense gamepad (ds5)
+      SUBSYSTEM=="misc", KERNEL=="uhid", MODE="0660", GROUP="input"
+    '';
 
     services.nginx = {
       enable = true;

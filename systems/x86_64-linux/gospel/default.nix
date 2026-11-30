@@ -97,6 +97,20 @@
   # via OpenVINO, see modules/nixos/services/frigate).
   services.frigate.vaapiDriver = "radeonsi";
 
+  # Headless host: pin the wlroots capture backend — the portal path
+  # dead-ends in xdg-desktop-portal-wlr's interactive chooser, which blocks
+  # forever with nobody to click it. The upstream module only hands
+  # Sunshine its config file when more than one setting is present, hence
+  # the sunshine_name entry. Tradeoff: the web UI's Settings page can no
+  # longer persist; credentials and client pairing still work (they live
+  # in state files), and apps can be declared via
+  # services.sunshine.applications.
+  services.sunshine.settings = {
+    capture = "wlr";
+    sunshine_name = "gospel";
+    csrf_allowed_origins = "https://sunshine.kilonull.com";
+  };
+
   # Pin the postgresql version. Without this, the nixos module picks the
   # package based on system.stateVersion, and 22.05 maps to postgresql_14
   # which was removed from nixpkgs (EOL upstream). The existing data lives

@@ -13,9 +13,11 @@
   aa.windowManagers.hyprland = {
     enable = true;
 
-    # When Hyprland starts with no display output it auto-creates a headless
-    # output named HEADLESS-0; pin its mode here. Headless outputs accept
-    # arbitrary modes (no EDID), so adjust freely (e.g. "2560x1440@120").
+    # Hyprland does not auto-create a headless output on real GPUs with no
+    # connected monitor (the wiki's auto HEADLESS-0 applies to virtual GPU
+    # setups), so it is created explicitly via startupCommands below.
+    # Headless outputs accept arbitrary modes (no EDID), so adjust freely
+    # (e.g. "2560x1440@120").
     monitor = [
       {
         output = "HEADLESS-0";
@@ -26,7 +28,12 @@
     ];
 
     # Console-like experience: straight into Steam Big Picture, fullscreen.
-    startupCommands = [ "${pkgs.steam}/bin/steam -tenfoot" ];
+    # Sunshine cannot capture anything unless an output exists, so the
+    # headless display is created before Steam is launched.
+    startupCommands = [
+      "${pkgs.hyprland}/bin/hyprctl output create headless HEADLESS-0"
+      "${pkgs.steam}/bin/steam -tenfoot"
+    ];
     windowRules = [
       {
         fullscreen = true;
