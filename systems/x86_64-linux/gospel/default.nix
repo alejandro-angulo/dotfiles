@@ -170,6 +170,7 @@
   ];
   nix.settings.allowed-users = [
     "forgejo-runner-gospel"
+    "stream"
   ];
 
   virtualisation = {
