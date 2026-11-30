@@ -72,6 +72,29 @@ in
       default = true;
       description = "Expose shutdown/reboot actions in the greeter (F12).";
     };
+
+    autoLogin = mkOption {
+      type = types.nullOr (
+        types.submodule {
+          options = {
+            user = mkOption {
+              type = types.str;
+              description = "User to log in automatically at boot.";
+            };
+            command = mkOption {
+              type = types.str;
+              description = "Session command to run (e.g. a Wayland compositor).";
+            };
+          };
+        }
+      );
+      default = null;
+      description = ''
+        If set, greetd starts this session automatically at boot
+        (initial_session), which is useful for headless machines. The greeter
+        still handles subsequent logins.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -79,6 +102,13 @@ in
       enable = true;
       useTextGreeter = true;
       settings.default_session.command = "${greeter}/bin/tuigreet-greeter";
+
+      # greetd runs initial_session at boot (before any greeter) and falls
+      # back to default_session once it exits.
+      settings.initial_session = mkIf (cfg.autoLogin != null) {
+        user = cfg.autoLogin.user;
+        command = cfg.autoLogin.command;
+      };
     };
 
     security.polkit.enable = true;

@@ -72,6 +72,27 @@
     ];
   };
 
+  # Dedicated, unprivileged user for the headless Sunshine streaming session.
+  # Deliberately not configured via aa.user, which is the admin account
+  # (wheel + secrets + dev tooling); the streamed session only needs GPU
+  # access and uinput. `input` is required for Sunshine's controller/pointer
+  # injection (/dev/uinput is 0660 root:input).
+  users.users.stream = {
+    isNormalUser = true;
+    extraGroups = [
+      "input"
+      "video"
+    ];
+  };
+
+  # Boot straight into the streaming session (Hyprland auto-creates a headless
+  # output when no monitor is attached, and Sunshine autostarts with the
+  # graphical session).
+  aa.system.greetd.autoLogin = {
+    user = "stream";
+    command = "Hyprland";
+  };
+
   # Offload video decoding to the AMD GPU (detection runs on the CPU
   # via OpenVINO, see modules/nixos/services/frigate).
   services.frigate.vaapiDriver = "radeonsi";

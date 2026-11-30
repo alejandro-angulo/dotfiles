@@ -11,6 +11,8 @@ let
     mkOption
     mkIf
     types
+    concatMapStrings
+    escape
     ;
 
   cfg = config.${namespace}.windowManagers.hyprland;
@@ -38,6 +40,14 @@ let
     ~/screenshots/"$(date -u --iso-8601=seconds)".png && \
     ${pkgs.libnotify}/bin/notify-send "Screenshot saved"
   '';
+
+  # Render a startup command as an `hl.exec_cmd` line, escaping the command
+  # for use inside a double-quoted Lua string literal.
+  mkStartupLine = cmd: ''hl.exec_cmd("${escape [ "\\" "\"" ] cmd}")'';
+
+  # Lines appended to the built-in startup hook for `startupCommands`
+  # (nothing is appended when the list is empty).
+  extraStartupLines = concatMapStrings (cmd: "\n  " + mkStartupLine cmd) cfg.startupCommands;
 in
 {
   options.${namespace}.windowManagers.hyprland = {
@@ -72,6 +82,24 @@ in
       description = ''
         Monitor configuration for Hyprland. Each entry is rendered as an
         `hl.monitor(...)` call, see `HL.MonitorSpec` in Hyprland's Lua API.
+      '';
+    };
+
+    startupCommands = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = ''
+        Extra commands to run when Hyprland starts. Appended to the module's
+        built-in startup hook (swaync, waybar, hyprpaper).
+      '';
+    };
+
+    windowRules = mkOption {
+      type = types.listOf (types.attrsOf types.anything);
+      default = [ ];
+      description = ''
+        Extra window rules appended to the module's built-in rules. Each entry
+        is rendered as an `hl.window_rule(...)` call, see Hyprland's Lua API.
       '';
     };
   };
@@ -261,7 +289,8 @@ in
               idle_inhibit = "fullscreen";
               match.class = ".*";
             }
-          ];
+          ]
+          ++ cfg.windowRules;
 
           # Startup
           on = {
@@ -271,7 +300,7 @@ in
                 function()
                   hl.exec_cmd("${pkgs.swaynotificationcenter}/bin/swaync")
                   hl.exec_cmd("${pkgs.waybar}/bin/waybar")
-                  hl.exec_cmd("${pkgs.hyprpaper}/bin/hyprpaper")
+                  hl.exec_cmd("${pkgs.hyprpaper}/bin/hyprpaper")${extraStartupLines}
                 end
               '')
             ];
