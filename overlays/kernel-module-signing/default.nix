@@ -2,11 +2,19 @@
 # The kmod aggregator (since nixpkgs PR #571181) expects a per-module
 # kmodigest certificate (<module>.ko.cer) next to every external module.
 #
-# - virtualbox: backport of NixOS/nixpkgs@7bd4fa646a08 ("linuxPackages.virtualbox:
-#   enable module signing during install"). The bundled Makefile-footer.gmk
-#   clears CONFIG_MODULE_SIG* during modules_install, so the modules were
-#   installed unsigned. Drop this once the pinned nixpkgs includes the
-#   upstream commit.
+# - virtualbox: backport of NixOS/nixpkgs#594659 (fixes NixOS/nixpkgs#593243).
+#   nixpkgs PR #588287 renamed linuxPackages.virtualbox's `virtualbox`
+#   argument to `virtualboxHardened`, but nixos/modules/virtualisation/
+#   virtualbox-host.nix still calls
+#   `kernelPackages.virtualbox.override { inherit virtualbox; }`, so systems
+#   with virtualbox.host enabled fail evaluation with "called with unexpected
+#   argument 'virtualbox'". Accept the old argument name and forward it until
+#   the pinned nixpkgs includes the upstream fix.
+#
+#   (This also used to backport NixOS/nixpkgs@7bd4fa646a08, "linuxPackages.virtualbox:
+#   enable module signing during install", because the bundled
+#   Makefile-footer.gmk cleared CONFIG_MODULE_SIG* during modules_install.
+#   The pinned nixpkgs now includes that commit, so the tweak was dropped.)
 #
 # - framework-laptop-kmod: its custom installPhase bypasses modules_install,
 #   so the module is never signed and no certificate is emitted (build fails
@@ -21,10 +29,15 @@
       linuxPackages:
       linuxPackages.extend (
         self: super: {
-          virtualbox = super.virtualbox.overrideAttrs (oldAttrs: {
-            makeFlags =
-              self.kernelModuleMakeFlags ++ (oldAttrs.makeFlags or [ ]) ++ [ "VBOX_ALLOW_MODULE_SIGNING=1" ];
-          });
+          virtualbox = prev.lib.makeOverridable (
+            args@{
+              virtualbox ? prev.virtualboxHardened,
+              ...
+            }:
+            super.virtualbox.override (
+              builtins.removeAttrs args [ "virtualbox" ] // { virtualboxHardened = virtualbox; }
+            )
+          ) { };
 
           framework-laptop-kmod = super.framework-laptop-kmod.overrideAttrs (oldAttrs: {
             makeFlags = (oldAttrs.makeFlags or [ ]) ++ [ "INSTALL_MOD_PATH=$(out)" ];
