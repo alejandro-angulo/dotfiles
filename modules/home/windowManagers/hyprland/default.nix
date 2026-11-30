@@ -94,6 +94,18 @@ in
       '';
     };
 
+    gapsIn = mkOption {
+      type = types.int;
+      default = 5;
+      description = "Space between windows.";
+    };
+
+    gapsOut = mkOption {
+      type = types.int;
+      default = 20;
+      description = "Space between windows and screen edges.";
+    };
+
     windowRules = mkOption {
       type = types.listOf (types.attrsOf types.anything);
       default = [ ];
@@ -184,8 +196,8 @@ in
           # General settings (rendered as a single `hl.config(...)` call)
           config = {
             general = {
-              gaps_in = 5;
-              gaps_out = 20;
+              gaps_in = cfg.gapsIn;
+              gaps_out = cfg.gapsOut;
               border_size = 2;
               col = {
                 active_border = mkLuaInline "colors.lavender";

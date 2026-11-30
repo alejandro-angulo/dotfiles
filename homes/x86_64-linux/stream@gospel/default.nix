@@ -13,6 +13,10 @@
   aa.windowManagers.hyprland = {
     enable = true;
 
+    # Console box: no gaps, so Big Picture fills the display edge-to-edge.
+    gapsIn = 0;
+    gapsOut = 0;
+
     # Hyprland does not auto-create a headless output on real GPUs with no
     # connected monitor (the wiki's auto HEADLESS-0 applies to virtual GPU
     # setups), so it is created explicitly via startupCommands below.
@@ -27,24 +31,27 @@
       }
     ];
 
-    # Console-like experience: straight into Steam Big Picture, fullscreen.
+    # Console-like experience: straight into Steam Big Picture.
     # Sunshine cannot capture anything unless an output exists, so the
     # headless display is created before Steam is launched.
     #
-    # Fullscreen is scoped by title so game/launcher windows (class
-    # steam_app_*) can take over when they appear: they are fullscreened on
-    # map and grab focus, putting them above Big Picture. A blanket rule on
-    # class "steam" instead buried launchers under fullscreen Big Picture
-    # (mapped but invisible: visible: 0, acceptsInput: 0).
+    # Big Picture is maximized (gapless + borderless) rather than fullscreen:
+    # Hyprland keeps a single fullscreen window per workspace, so fullscreen
+    # games left Big Picture as a plain windowed state once they exited. A
+    # maximized window looks identical, survives games launching/exiting,
+    # and floating windows can still appear above it. Game/launcher windows
+    # (class steam_app_*) take the fullscreen slot themselves.
     startupCommands = [
       "${pkgs.hyprland}/bin/hyprctl output create headless HEADLESS-0"
       "${pkgs.steam}/bin/steam -tenfoot"
     ];
     windowRules = [
       {
-        fullscreen = true;
         match.class = "steam";
         match.title = "Steam Big Picture Mode";
+        maximize = true;
+        border_size = 0;
+        rounding = 0;
       }
       {
         fullscreen = true;
