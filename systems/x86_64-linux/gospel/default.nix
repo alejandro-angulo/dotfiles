@@ -76,6 +76,14 @@
   # via OpenVINO, see modules/nixos/services/frigate).
   services.frigate.vaapiDriver = "radeonsi";
 
+  # Pin the postgresql version. Without this, the nixos module picks the
+  # package based on system.stateVersion, and 22.05 maps to postgresql_14
+  # which was removed from nixpkgs (EOL upstream). The existing data lives
+  # in /var/lib/postgresql/14 and must be migrated with pg_upgrade before
+  # deploying this change (the old server binary is still in the store on
+  # gospel from the previous generation).
+  services.postgresql.package = pkgs.postgresql_17;
+
   services.udev.packages = [
     (pkgs.writeTextFile {
       name = "microbit-udev-rules";
