@@ -30,6 +30,12 @@
     # Console-like experience: straight into Steam Big Picture, fullscreen.
     # Sunshine cannot capture anything unless an output exists, so the
     # headless display is created before Steam is launched.
+    #
+    # Fullscreen is scoped by title so game/launcher windows (class
+    # steam_app_*) can take over when they appear: they are fullscreened on
+    # map and grab focus, putting them above Big Picture. A blanket rule on
+    # class "steam" instead buried launchers under fullscreen Big Picture
+    # (mapped but invisible: visible: 0, acceptsInput: 0).
     startupCommands = [
       "${pkgs.hyprland}/bin/hyprctl output create headless HEADLESS-0"
       "${pkgs.steam}/bin/steam -tenfoot"
@@ -38,6 +44,11 @@
       {
         fullscreen = true;
         match.class = "steam";
+        match.title = "Steam Big Picture Mode";
+      }
+      {
+        fullscreen = true;
+        match.class = "steam_app_.*";
       }
     ];
   };
