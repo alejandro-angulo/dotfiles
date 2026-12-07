@@ -5,6 +5,7 @@
 }:
 {
   imports = [
+    ./battery.nix
     ./hardware-configuration.nix
     inputs.nixos-hardware.nixosModules.framework-13-7040-amd
   ];
@@ -30,6 +31,7 @@
     apps.yubikey.enable = true;
 
     user.extraGroups = [
+      "battery"
       "dialout"
       "video"
       "vboxusers"
@@ -112,6 +114,9 @@
 
     john
     wireshark
+
+    nodejs
+    pi-coding-agent
   ];
   environment.pathsToLink = [
     "/share/applications"
