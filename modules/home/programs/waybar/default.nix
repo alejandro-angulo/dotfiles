@@ -159,6 +159,9 @@ in
               " "
               " "
             ];
+          }
+          // lib.optionalAttrs config.programs.quickshell.enable {
+            on-click = "${lib.getExe pkgs.quickshell} -c battery ipc call battery toggle";
           };
 
           memory = {

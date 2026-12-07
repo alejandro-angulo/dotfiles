@@ -19,6 +19,11 @@ in
     description = "Apply battery charge limit from ${stateFile}";
     wantedBy = [ "multi-user.target" ];
     after = [ "systemd-tmpfiles-setup.service" ];
+
+    # The Quickshell slider can update the state file many times during a drag.
+    # Don't let that hit systemd's default 5-starts-per-10-seconds limit.
+    startLimitIntervalSec = 0;
+
     serviceConfig.Type = "oneshot";
 
     script = ''
@@ -48,6 +53,7 @@ in
     description = "Watch ${stateFile} for battery charge limit changes";
     wantedBy = [ "multi-user.target" ];
     after = [ "systemd-tmpfiles-setup.service" ];
+    startLimitIntervalSec = 0;
     pathConfig.PathChanged = stateFile;
   };
 }

@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
 
   clamshell_script = pkgs.writeShellScriptBin "clamshell" ''
@@ -59,6 +64,36 @@ in
   ];
 
   aa.programs.spicetify.enable = true;
+
+  # Quickshell provides the battery charge-limit popup, opened via IPC.
+  programs.quickshell = {
+    enable = true;
+    configs.battery = ./quickshell;
+    activeConfig = "battery";
+    systemd.enable = true;
+  };
+
+  # The Home Manager Quickshell module doesn't declare its config as a
+  # restart trigger, so sd-switch would otherwise leave the old QML running.
+  systemd.user.services.quickshell.Unit.X-Restart-Triggers = [
+    "${config.xdg.configFile."quickshell/battery".source}"
+  ];
+
+  # Searchable from fuzzel as "battery", "charge", or "limit".
+  # Written directly because this Home Manager revision's xdg.desktopEntries
+  # is incompatible with the pinned nixpkgs makeDesktopItem.
+  xdg.dataFile."applications/battery-charge-limit.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Battery Charge Limit
+    GenericName=Battery charge threshold
+    Comment=Open the battery charge limit popup
+    Exec=${lib.getExe pkgs.quickshell} -c battery ipc call battery toggle
+    Icon=battery
+    Categories=System;Settings;
+    Keywords=battery;charge;limit;threshold;
+    Terminal=false
+  '';
 
   catppuccin.zathura.enable = true;
   programs.zathura.enable = true;
