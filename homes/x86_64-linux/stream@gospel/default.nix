@@ -64,4 +64,5 @@
   # streams (hypridle would lock, gammastep would tint the stream at night).
   aa.services.hypridle.enable = lib.mkForce false;
   aa.services.gammastep.enable = lib.mkForce false;
+  aa.programs.waybar.enable = lib.mkForce false;
 }
