@@ -88,6 +88,11 @@ in
     users.me
     machines.gospel
   ];
+  "hermes-env.age".publicKeys = [
+    users.me
+    users.keychain
+    machines.gospel
+  ];
   "zigbee2mqtt_mqtt.age".publicKeys = [
     users.me
     tmp

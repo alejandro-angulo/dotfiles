@@ -28,6 +28,9 @@
     devenv.url = "github:cachix/devenv";
     devenv.inputs.nixpkgs.follows = "nixpkgs";
 
+    hermes-agent.url = "github:NousResearch/hermes-agent";
+    hermes-agent.inputs.nixpkgs.follows = "nixpkgs";
+
     spicetify-nix.url = "github:Gerg-L/spicetify-nix";
 
     zsh-syntax-highlighting.url = "github:zsh-users/zsh-syntax-highlighting/master";
@@ -107,6 +110,7 @@
         builtins.attrValues localNixosModules
         ++ (with inputs; [
           agenix.nixosModules.default
+          hermes-agent.nixosModules.default
           home-manager.nixosModules.home-manager
           catppuccin.nixosModules.catppuccin
         ]);

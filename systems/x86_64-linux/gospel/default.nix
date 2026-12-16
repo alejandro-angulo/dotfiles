@@ -10,6 +10,7 @@
 
   age.secrets.cf_dns_kilonull.file = ../../../secrets/cf_dns_kilonull.age;
   age.secrets.forgejo-runner-gospel.file = ../../../secrets/forgejo-runner-gospel.age;
+  age.secrets.hermes-env.file = ../../../secrets/hermes-env.age;
 
   aa = {
     nix.enable = true;
@@ -59,6 +60,10 @@
     services.frigate = {
       enable = true;
       acmeCertName = "kilonull.com";
+    };
+    services.hermes = {
+      enable = true;
+      environmentFile = config.age.secrets.hermes-env.path;
     };
 
     hardware.audio.enable = true;
