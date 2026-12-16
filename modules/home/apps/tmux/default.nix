@@ -83,7 +83,7 @@ in
         bind C-g if-shell "[[ $(tmux display-message -p '#S') == *-lg ]]" {
           detach-client
         } {
-          display-popup -h 90% -w 90% -E "tmux new-session -A -s $(tmux display-message -p '#S')-lg ${pkgs.lazygit}/bin/lazygit"
+          display-popup -h 90% -w 90% -d "#{pane_current_path}" -E "tmux new-session -A -s $(tmux display-message -p '#S')-lg -c '#{pane_current_path}' ${pkgs.lazygit}/bin/lazygit"
         }
       ''
       + lib.strings.optionalString config.programs.btop.enable ''
