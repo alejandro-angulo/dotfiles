@@ -10,6 +10,7 @@
 
   age.secrets.cf_dns_kilonull.file = ../../../secrets/cf_dns_kilonull.age;
   age.secrets.forgejo-runner-gospel.file = ../../../secrets/forgejo-runner-gospel.age;
+  age.secrets.hermes-env.file = ../../../secrets/hermes-env.age;
 
   aa = {
     nix.enable = true;
@@ -59,6 +60,15 @@
     services.frigate = {
       enable = true;
       acmeCertName = "kilonull.com";
+    };
+    services.hermes = {
+      enable = true;
+      environmentFile = config.age.secrets.hermes-env.path;
+      # TODO: Replace with your Signal phone number in E.164 format and add any
+      # additional allowed senders. Defaults to your own number so "Note to Self"
+      # works out of the box.
+      signal.account = "+15550000000";
+      signal.allowedUsers = [ "+15550000000" ];
     };
 
     hardware.audio.enable = true;
