@@ -28,6 +28,9 @@ in
   # See: https://wiki.nixos.org/wiki/ZFS#Selecting_the_latest_ZFS-compatible_Kernel
   boot.kernelPackages = latestKernelPackage;
 
+  # Keep the /boot partition from filling up (it is only 500M).
+  boot.loader.systemd-boot.configurationLimit = 3;
+
   age.secrets = {
     cf_dns_kilonull.file = ../../../secrets/cf_dns_kilonull.age;
     teslamate_db.file = ../../../secrets/teslamate_db.age;
