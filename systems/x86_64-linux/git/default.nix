@@ -1,6 +1,7 @@
 {
   inputs,
   config,
+  pkgs,
   ...
 }:
 let
@@ -8,6 +9,8 @@ let
 in
 {
   imports = [ "${inputs.nixpkgs}/nixos/modules/virtualisation/digital-ocean-config.nix" ];
+
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   aa = {
     nix.enable = true;
