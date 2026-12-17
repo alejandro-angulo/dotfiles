@@ -4,11 +4,29 @@
   lib,
   ...
 }:
+
+let
+  zfsCompatibleKernelPackages = lib.filterAttrs (
+    name: kernelPackages:
+    (builtins.match "linux_[0-9]+_[0-9]+" name) != null
+    && (builtins.tryEval kernelPackages).success
+    && (!kernelPackages.${config.boot.zfs.package.kernelModuleAttribute}.meta.broken)
+  ) pkgs.linuxKernel.packages;
+  latestKernelPackage = lib.last (
+    lib.sort (a: b: (lib.versionOlder a.kernel.version b.kernel.version)) (
+      builtins.attrValues zfsCompatibleKernelPackages
+    )
+  );
+in
 {
   imports = [
     ./hardware-configuration.nix
     ./zfs.nix
   ];
+
+  # Use the latest kernel that is compatible with the current ZFS package.
+  # See: https://wiki.nixos.org/wiki/ZFS#Selecting_the_latest_ZFS-compatible_Kernel
+  boot.kernelPackages = latestKernelPackage;
 
   age.secrets = {
     cf_dns_kilonull.file = ../../../secrets/cf_dns_kilonull.age;
