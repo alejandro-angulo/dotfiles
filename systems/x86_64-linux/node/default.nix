@@ -10,8 +10,20 @@
     ./zfs.nix
   ];
 
-  # Pin to the 6.12 LTS kernel branch. The CVE-2026-145930 fix is backported.
-  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  # Pin to the last known-working kernel version for this hardware.
+  # Newer kernels (6.18.58+, 6.6.165, 6.12.122, 7.3.9) hang after EFI initrd
+  # handoff on node's ASUS B450M-A II board. This builds 6.18.57 from source.
+  boot.kernelPackages = pkgs.linuxPackagesFor (
+    pkgs.linux_6_18.override {
+      argsOverride = {
+        version = "6.18.57";
+        src = pkgs.fetchurl {
+          url = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.57.tar.xz";
+          hash = "sha256-W9ms3ILsXvw3kK6EDlqqQN/efv/yYc9t3pAtxXCs+Yw=";
+        };
+      };
+    }
+  );
 
   age.secrets = {
     cf_dns_kilonull.file = ../../../secrets/cf_dns_kilonull.age;
@@ -102,17 +114,10 @@
   security.pam.sshAgentAuth.enable = true;
   security.pam.services.${config.aa.user.name}.sshAgentAuth = true;
 
-  # Use GRUB2 instead of systemd-boot to work around an EFI initrd handoff
-  # issue on node's ASUS B450M-A II board: newer kernels hang after
-  # "EFI stub: Loaded initrd from LINUX_EFI_INITRD_MEDIA_GUID device path".
-  # GRUB passes the initrd via the traditional initrd= command line instead.
-  boot.loader.systemd-boot.enable = lib.mkForce false;
-  boot.loader.grub = {
-    enable = true;
-    efiSupport = true;
-    efiInstallAsRemovable = true;
-    devices = [ "nodev" ];
-  };
+  boot.loader.systemd-boot.enable = true;
+
+  # Keep the /boot partition from filling up (it is only 500M).
+  boot.loader.systemd-boot.configurationLimit = 3;
 
   security.sudo = {
     wheelNeedsPassword = false;
