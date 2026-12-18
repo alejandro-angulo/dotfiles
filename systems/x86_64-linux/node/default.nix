@@ -13,9 +13,6 @@
   # Pin to the 6.12 LTS kernel branch. The CVE-2026-145930 fix is backported.
   boot.kernelPackages = pkgs.linuxPackages_6_12;
 
-  # Keep the /boot partition from filling up (it is only 500M).
-  boot.loader.systemd-boot.configurationLimit = 3;
-
   age.secrets = {
     cf_dns_kilonull.file = ../../../secrets/cf_dns_kilonull.age;
     teslamate_db.file = ../../../secrets/teslamate_db.age;
@@ -105,7 +102,17 @@
   security.pam.sshAgentAuth.enable = true;
   security.pam.services.${config.aa.user.name}.sshAgentAuth = true;
 
-  boot.loader.systemd-boot.enable = true;
+  # Use GRUB2 instead of systemd-boot to work around an EFI initrd handoff
+  # issue on node's ASUS B450M-A II board: newer kernels hang after
+  # "EFI stub: Loaded initrd from LINUX_EFI_INITRD_MEDIA_GUID device path".
+  # GRUB passes the initrd via the traditional initrd= command line instead.
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.loader.grub = {
+    enable = true;
+    efiSupport = true;
+    efiInstallAsRemovable = true;
+    devices = [ "nodev" ];
+  };
 
   security.sudo = {
     wheelNeedsPassword = false;
