@@ -10,7 +10,10 @@
     ./zfs.nix
   ];
 
-  # Pin to the 6.12 LTS kernel branch. The CVE-2026-145930 fix is backported.
+  # Use linuxPackages_6_12 from nixpkgs. The ASUS B450M-A II BIOS was
+  # updated from 2409 (Dec 2020) to 4655 (Aug 2026, AGESA 1.2.0.12),
+  # which fixed the LINUX_EFI_INITRD_MEDIA_GUID firmware bug that
+  # caused newer kernels to hang after the EFI initrd handoff.
   boot.kernelPackages = pkgs.linuxPackages_6_12;
 
   age.secrets = {
@@ -106,14 +109,8 @@
   # issue on node's ASUS B450M-A II board: newer kernels hang after
   # "EFI stub: Loaded initrd from LINUX_EFI_INITRD_MEDIA_GUID device path".
   # GRUB passes the initrd via the traditional initrd= command line instead.
-  boot.loader.systemd-boot.enable = lib.mkForce false;
-  boot.loader.grub = {
-    enable = true;
-    efiSupport = true;
-    efiInstallAsRemovable = true;
-    devices = [ "nodev" ];
-    configurationLimit = 3;
-  };
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 3;
 
   security.sudo = {
     wheelNeedsPassword = false;
