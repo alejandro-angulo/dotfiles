@@ -4,29 +4,15 @@
   lib,
   ...
 }:
-
-let
-  zfsCompatibleKernelPackages = lib.filterAttrs (
-    name: kernelPackages:
-    (builtins.match "linux_[0-9]+_[0-9]+" name) != null
-    && (builtins.tryEval kernelPackages).success
-    && (!kernelPackages.${config.boot.zfs.package.kernelModuleAttribute}.meta.broken)
-  ) pkgs.linuxKernel.packages;
-  latestKernelPackage = lib.last (
-    lib.sort (a: b: (lib.versionOlder a.kernel.version b.kernel.version)) (
-      builtins.attrValues zfsCompatibleKernelPackages
-    )
-  );
-in
 {
   imports = [
     ./hardware-configuration.nix
     ./zfs.nix
   ];
 
-  # Use the latest kernel that is compatible with the current ZFS package.
-  # See: https://wiki.nixos.org/wiki/ZFS#Selecting_the_latest_ZFS-compatible_Kernel
-  boot.kernelPackages = latestKernelPackage;
+  # Pin to the 6.6 LTS kernel branch. The CVE-2026-145930 fix is backported
+  # to >= 6.6.165, and this branch boots successfully on node's hardware.
+  boot.kernelPackages = pkgs.linuxPackages_6_6;
 
   # Keep the /boot partition from filling up (it is only 500M).
   boot.loader.systemd-boot.configurationLimit = 3;
