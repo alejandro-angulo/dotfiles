@@ -10,9 +10,8 @@
     ./zfs.nix
   ];
 
-  # Pin to the 6.6 LTS kernel branch. The CVE-2026-145930 fix is backported
-  # to >= 6.6.165, and this branch boots successfully on node's hardware.
-  boot.kernelPackages = pkgs.linuxPackages_6_6;
+  # Pin to the 6.12 LTS kernel branch. The CVE-2026-145930 fix is backported.
+  boot.kernelPackages = pkgs.linuxPackages_6_12;
 
   # Keep the /boot partition from filling up (it is only 500M).
   boot.loader.systemd-boot.configurationLimit = 3;
