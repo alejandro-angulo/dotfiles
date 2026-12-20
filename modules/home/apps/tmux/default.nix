@@ -61,6 +61,11 @@ in
       ];
 
       extraConfig = ''
+        # Enable extended keys so modified Enter keys work correctly in apps
+        # like pi
+        set -g extended-keys on
+        set -g extended-keys-format csi-u
+
         # Scrolling with mouse wheel scrolls output instead of previous commands
         setw -g mouse on
 
