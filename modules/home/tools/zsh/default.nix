@@ -39,6 +39,7 @@ in
       shellAliases = {
         view = lib.mkIf isNvimEnabled "${pkgs.neovim}/bin/nvim -R $1";
         l = "ls -la";
+        yubikey-reload = "${pkgs.gnupg}/bin/gpg-connect-agent KILLAGENT /bye; ${pkgs.procps}/bin/pkill -9 scdaemon; ${pkgs.coreutils}/bin/sleep 1; ${pkgs.gnupg}/bin/gpg --card-status >/dev/null 2>&1; ${pkgs.openssh}/bin/ssh-add -L";
       };
 
       plugins = [
