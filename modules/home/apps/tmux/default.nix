@@ -51,7 +51,7 @@ in
       keyMode = "vi";
       newSession = true;
       sensibleOnTop = true;
-      terminal = "screen-256color";
+      terminal = "tmux-256color";
 
       plugins = [
         tmuxPlugins.open
