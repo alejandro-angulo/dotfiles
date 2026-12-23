@@ -97,16 +97,20 @@
   # via OpenVINO, see modules/nixos/services/frigate).
   services.frigate.vaapiDriver = "radeonsi";
 
-  # Headless host: pin the wlroots capture backend — the portal path
-  # dead-ends in xdg-desktop-portal-wlr's interactive chooser, which blocks
-  # forever with nobody to click it. The upstream module only hands
+  # Dummy HDMI monitor: pin the KMS capture backend. A real DRM connector is
+  # required for KMS, and only KMS can read HDR_OUTPUT_METADATA if/when we
+  # enable HDR output on the dummy display. The upstream module only hands
   # Sunshine its config file when more than one setting is present, hence
   # the sunshine_name entry. Tradeoff: the web UI's Settings page can no
   # longer persist; credentials and client pairing still work (they live
   # in state files), and apps can be declared via
   # services.sunshine.applications.
   services.sunshine.settings = {
-    capture = "wlr";
+    capture = "kms";
+    # Advertise HEVC Main10 so Moonlight can request an HDR stream once the
+    # display is configured for HDR. Disable if the encoder/GPU can't handle
+    # HEVC Main10.
+    hevc_mode = 3;
     sunshine_name = "gospel";
     csrf_allowed_origins = "https://sunshine.kilonull.com";
   };

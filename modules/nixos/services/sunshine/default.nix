@@ -30,9 +30,9 @@ in
     };
 
     # Sunshine gives up at startup (and is not restarted) if it cannot
-    # enumerate a display, so wait for the compositor's virtual display
-    # (e.g. Hyprland's headless output on a headless host) before launching.
-    # Mirrors the monitor-count check used by the hypridle suspend script.
+    # enumerate a display, so wait for the compositor's output before
+    # launching. Mirrors the monitor-count check used by the hypridle
+    # suspend script.
     systemd.user.services.sunshine.serviceConfig.ExecStartPre =
       pkgs.writeShellScript "sunshine-wait-for-display" ''
         for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
@@ -43,6 +43,13 @@ in
           ${pkgs.coreutils}/bin/sleep 1
         done
       '';
+
+    # KMS capture requires CAP_SYS_ADMIN to open DRM card FDs and read
+    # connector properties (e.g. HDR_OUTPUT_METADATA). Grant it as an
+    # ambient capability so the user-service process can temporarily raise
+    # it inside its privileged DRM worker thread.
+    systemd.user.services.sunshine.serviceConfig.CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+    systemd.user.services.sunshine.serviceConfig.AmbientCapabilities = [ "CAP_SYS_ADMIN" ];
 
     # Virtual DualShock/DualSense pads are created via uhid — used whenever a
     # Moonlight client advertises a PlayStation controller. Without access to
