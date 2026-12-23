@@ -11,16 +11,16 @@ let
 
   cfg = config.${namespace}.apps.tmux;
 
-  tmsConfig = {
-    display_full_path = true;
-    session_sort_order = "LastAttached";
-    search_dirs = [
-      {
-        path = "${config.home.homeDirectory}/src";
-        depth = 2;
-      }
-    ];
-  };
+  # List git worktrees for the repo containing the given directory and connect
+  # to the selected one via sesh.
+  seshWorktreePicker = pkgs.writeShellScriptBin "sesh-worktree-picker" ''
+    set -e
+    cd "$1" || exit 1
+    worktrees=$(${pkgs.git}/bin/git worktree list 2>/dev/null | ${pkgs.gawk}/bin/awk '{print $1}') || true
+    [ -z "$worktrees" ] && exit 0
+    selected=$(echo "$worktrees" | ${pkgs.fzf}/bin/fzf-tmux -p 80%,60%) || true
+    [ -n "$selected" ] && ${pkgs.sesh}/bin/sesh connect "$selected"
+  '';
 in
 {
   options.${namespace}.apps.tmux = {
@@ -28,7 +28,25 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ pkgs.tmux-sessionizer ];
+    home.packages = [ seshWorktreePicker ];
+
+    programs.sesh = {
+      enable = true;
+      settings = {
+        default_session = {
+          preview_command = "${pkgs.eza}/bin/eza --all --git --icons --color=always {}";
+        };
+        picker = {
+          show_icons = true;
+          preview = true;
+        };
+        sort_order = [
+          "running"
+          "config"
+          "zoxide"
+        ];
+      };
+    };
 
     catppuccin.tmux = {
       enable = true;
@@ -74,11 +92,8 @@ in
         bind '"' split-window -c "#{pane_current_path}"
         bind % split-window -h -c "#{pane_current_path}"
 
-        # sessionizer
-        bind C-o display-popup -E "${pkgs.tmux-sessionizer}/bin/tms"
-        bind C-j display-popup -E "${pkgs.tmux-sessionizer}/bin/tms switch"
-        bind C-w display-popup -E "${pkgs.tmux-sessionizer}/bin/tms windows"
-        bind C-s command-prompt -p "Rename active session to:" "run-shell '${pkgs.tmux-sessionizer}/bin/tms rename %1'"
+        # Jump between git worktrees of the current repo
+        bind C-o run-shell "${seshWorktreePicker}/bin/sesh-worktree-picker '#{pane_current_path}'"
 
       ''
       + lib.strings.optionalString config.programs.lazygit.enable ''
@@ -114,6 +129,5 @@ in
       '';
     };
 
-    xdg.configFile."tms/config.toml".source = (pkgs.formats.toml { }).generate "tms-config" tmsConfig;
   };
 }

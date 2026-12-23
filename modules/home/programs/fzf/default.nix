@@ -36,6 +36,7 @@ in
     programs.fzf = {
       inherit colors;
       enable = true;
+      tmux.enableShellIntegration = true;
     };
   };
 }
