@@ -32,19 +32,26 @@ in
     };
 
     # Sunshine gives up at startup (and is not restarted) if it cannot
-    # enumerate a display, so wait for the compositor's output before
-    # launching. Mirrors the monitor-count check used by the hypridle
-    # suspend script.
-    systemd.user.services.sunshine.serviceConfig.ExecStartPre =
-      pkgs.writeShellScript "sunshine-wait-for-display" ''
+    # enumerate a display, so wait for Gamescope to be running and for a
+    # DRM connector to be enabled before launching. In a Gamescope-only
+    # session there is no graphical-session.target, so make the user
+    # service start from default.target instead.
+    systemd.user.services.sunshine = {
+      wantedBy = lib.mkForce (lib.optionals config.services.sunshine.autoStart [ "default.target" ]);
+      after = lib.mkForce [ "default.target" ];
+      partOf = lib.mkForce [ "default.target" ];
+      wants = lib.mkForce [ "default.target" ];
+      serviceConfig.ExecStartPre = pkgs.writeShellScript "sunshine-wait-for-display" ''
+        connector=$(${pkgs.coreutils}/bin/find /sys/class/drm -maxdepth 1 -name '*HDMI-A-1' | ${pkgs.coreutils}/bin/head -1)
         for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
-          count=$(${pkgs.hyprland}/bin/hyprctl monitors 2>/dev/null | ${pkgs.gnugrep}/bin/grep -c '^Monitor' || true)
-          if [ "$count" -gt 0 ]; then
+          if ${pkgs.procps}/bin/pgrep -x gamescope >/dev/null 2>&1 && \
+             [ "$("${pkgs.coreutils}/bin/cat" "$connector/enabled" 2>/dev/null)" = "enabled" ]; then
             exit 0
           fi
           ${pkgs.coreutils}/bin/sleep 1
         done
       '';
+    };
 
     # Virtual DualShock/DualSense pads are created via uhid — used whenever a
     # Moonlight client advertises a PlayStation controller. Without access to
