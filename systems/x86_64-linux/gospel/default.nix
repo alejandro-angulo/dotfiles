@@ -85,12 +85,12 @@
     ];
   };
 
-  # Boot straight into a Gamescope-only session. Gamescope owns the display
-  # directly (no nested compositor), provides the WSI layer for HDR, and
-  # scales any windowed game to fill the output.
+  # Boot straight into the streaming session (Hyprland auto-creates a headless
+  # output when no monitor is attached, and Sunshine autostarts with the
+  # graphical session).
   aa.system.greetd.autoLogin = {
     user = "stream";
-    command = "DXVK_HDR=1 ENABLE_GAMESCOPE_WSI=1 ${pkgs.gamescope}/bin/gamescope -W 2560 -H 1440 -r 120 --prefer-output HDMI-A-1 -e --xwayland-count 2 --hdr-enabled --hdr-itm-enabled -- ${pkgs.steam}/bin/steam -gamepadui -steamdeck -steamos3";
+    command = "Hyprland";
   };
 
   # Offload video decoding to the AMD GPU (detection runs on the CPU
