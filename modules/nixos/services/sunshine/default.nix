@@ -27,6 +27,8 @@ in
     services.sunshine = {
       enable = true;
       openFirewall = true;
+      # capSysAdmin needed for kms capture;
+      capSysAdmin = true;
     };
 
     # Sunshine gives up at startup (and is not restarted) if it cannot
@@ -43,13 +45,6 @@ in
           ${pkgs.coreutils}/bin/sleep 1
         done
       '';
-
-    # KMS capture requires CAP_SYS_ADMIN to open DRM card FDs and read
-    # connector properties (e.g. HDR_OUTPUT_METADATA). Grant it as an
-    # ambient capability so the user-service process can temporarily raise
-    # it inside its privileged DRM worker thread.
-    systemd.user.services.sunshine.serviceConfig.CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
-    systemd.user.services.sunshine.serviceConfig.AmbientCapabilities = [ "CAP_SYS_ADMIN" ];
 
     # Virtual DualShock/DualSense pads are created via uhid — used whenever a
     # Moonlight client advertises a PlayStation controller. Without access to
