@@ -41,17 +41,13 @@
     # inside Gamescope. Gamescope owns the single Wayland/XWayland window
     # seen by Hyprland; games run inside gamescope's own WSI layer, so
     # they can detect and output HDR without per-game launch options.
-    #
-    # Maximizing the Gamescope window (rather than fullscreen) avoids the
-    # single-fullscreen-window behavior of Hyprland, which would otherwise
-    # reshuffle focus when popups or game windows appear.
     startupCommands = [
-      "DXVK_HDR=1 ${pkgs.gamescope}/bin/gamescope -W 2560 -H 1440 -r 120 -e --xwayland-count 2 --hdr-enabled --hdr-itm-enabled -- ${pkgs.steam}/bin/steam -tenfoot"
+      "DXVK_HDR=1 ${pkgs.gamescope}/bin/gamescope -W 2560 -H 1440 -r 120 -f -e --xwayland-count 2 --hdr-enabled --hdr-itm-enabled -- ${pkgs.steam}/bin/steam -tenfoot"
     ];
     windowRules = [
       {
         match.class = "gamescope";
-        maximize = true;
+        fullscreen = true;
         border_size = 0;
         rounding = 0;
       }
