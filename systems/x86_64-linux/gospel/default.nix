@@ -115,6 +115,15 @@
     csrf_allowed_origins = "https://sunshine.kilonull.com";
   };
 
+  # Gamescope provides a nested compositor for Steam Big Picture with HDR
+  # output support. enableWsi installs the Gamescope WSI Vulkan layer so
+  # Proton/DXVK games can detect and use HDR without per-game config.
+  programs.gamescope = {
+    enable = true;
+    enableWsi = true;
+    capSysNice = false;
+  };
+
   # Pin the postgresql version. Without this, the nixos module picks the
   # package based on system.stateVersion, and 22.05 maps to postgresql_14
   # which was removed from nixpkgs (EOL upstream). The existing data lives

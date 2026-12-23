@@ -37,34 +37,29 @@
       }
     ];
 
-    # Console-like experience: straight into Steam Big Picture.
+    # Console-like experience: straight into Steam Big Picture, nested
+    # inside Gamescope. Gamescope owns the single Wayland/XWayland window
+    # seen by Hyprland; games run inside gamescope's own WSI layer, so
+    # they can detect and output HDR without per-game launch options.
     #
-    # Big Picture is maximized (gapless + borderless) rather than fullscreen:
-    # Hyprland keeps a single fullscreen window per workspace, so fullscreen
-    # games left Big Picture as a plain windowed state once they exited. A
-    # maximized window looks identical, survives games launching/exiting,
-    # and floating windows can still appear above it. Game/launcher windows
-    # (class steam_app_*) take the fullscreen slot themselves.
+    # Maximizing the Gamescope window (rather than fullscreen) avoids the
+    # single-fullscreen-window behavior of Hyprland, which would otherwise
+    # reshuffle focus when popups or game windows appear.
     startupCommands = [
-      "${pkgs.steam}/bin/steam -tenfoot"
+      "DXVK_HDR=1 ${pkgs.gamescope}/bin/gamescope -W 2560 -H 1440 -r 120 -e --xwayland-count 2 --hdr-enabled --hdr-itm-enabled -- ${pkgs.steam}/bin/steam -tenfoot"
     ];
     windowRules = [
       {
-        match.class = "steam";
-        match.title = "Steam Big Picture Mode";
+        match.class = "gamescope";
         maximize = true;
         border_size = 0;
         rounding = 0;
       }
-      {
-        fullscreen = true;
-        match.class = "steam_app_.*";
-      }
     ];
   };
 
-  # Nothing should blank, lock, or color-shift the virtual display between
-  # streams (hypridle would lock, gammastep would tint the stream at night).
+  # Nothing should blank, lock, or color-shift the display between streams
+  # (hypridle would lock, gammastep would tint the stream at night).
   aa.services.hypridle.enable = lib.mkForce false;
   aa.services.gammastep.enable = lib.mkForce false;
   aa.programs.waybar.enable = lib.mkForce false;
