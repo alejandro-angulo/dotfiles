@@ -29,7 +29,14 @@
     devenv.inputs.nixpkgs.follows = "nixpkgs";
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
-    hermes-agent.inputs.nixpkgs.follows = "nixpkgs";
+    # hermes-agent's pm-packages.nix overrides patchelf with the upstream
+    # fix 59acc3d, which is written against patchelf 0.19.2. Current nixpkgs
+    # ships patchelf 0.15.2 (after NixOS/nixpkgs 61a15beb), so the patch
+    # fails to apply and the whole hermes-agent closure fails to build.
+    # See NousResearch/hermes-agent#154275. Pin hermes-agent's nixpkgs to a
+    # revision that still carries patchelf 0.19.2 until upstream guards the
+    # override (PR #152542) and we can restore the `follows`.
+    hermes-agent.inputs.nixpkgs.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
 
     spicetify-nix.url = "github:Gerg-L/spicetify-nix";
 
