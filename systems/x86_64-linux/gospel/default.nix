@@ -13,9 +13,6 @@
   age.secrets.hermes-env.file = ../../../secrets/hermes-env.age;
 
   # Authenticate the agent's `fj` (forgejo-cli) without any `fj auth` step.
-  # `fj` reads credentials from $XDG_DATA_HOME/forgejo-cli/keys.json; for the
-  # hermes user ($HOME = the state dir) that is the path below. agenix writes
-  # the decrypted secret there verbatim and creates the parent directories.
   age.secrets.hermes-forgejo-keys = {
     file = ../../../secrets/hermes-forgejo-keys.age;
     path = "${config.services.hermes-agent.stateDir}/.local/share/forgejo-cli/keys.json";
