@@ -165,7 +165,7 @@ in
     extraPackages = mkOption {
       type = types.listOf types.package;
       default = [ ];
-      example = lib.literalExpression "[ pkgs.forgejo-cli ]";
+      example = lib.literalExpression "[ pkgs.jq ]";
       description = ''
         Extra packages placed on the agent's PATH. The upstream module adds
         them to both the gateway service PATH and the `hermes` user's own
