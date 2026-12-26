@@ -64,6 +64,10 @@
     services.hermes = {
       enable = true;
       environmentFile = config.age.secrets.hermes-env.path;
+      web = {
+        enable = true;
+        acmeCertName = "kilonull.com";
+      };
     };
 
     hardware.audio.enable = true;
@@ -285,11 +289,6 @@
     nix-output-monitor
 
     iw
-    wpa_supplicant
-
-    mqttui
-    openscad
-
     zoom-us
 
     tridactyl-native

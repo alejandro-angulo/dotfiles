@@ -75,6 +75,49 @@ in
       };
     };
 
+    web = {
+      enable = mkEnableOption "Hermes gateway Webapp (browser UI), served behind nginx";
+
+      domain = mkOption {
+        type = types.str;
+        default = "hermes.kilonull.com";
+        description = "Public hostname the Webapp is served on.";
+      };
+
+      port = mkOption {
+        type = types.port;
+        default = 9120;
+        description = ''
+          Loopback port the gateway's Webapp listener binds to. The gateway
+          serves the Webapp in-process; nginx terminates TLS and proxies to
+          this port.
+        '';
+      };
+
+      acmeCertName = mkOption {
+        type = types.str;
+        default = "";
+        description = ''
+          Name of the ACME certificate to use for TLS, matching
+          `security.acme.certs.<name>`. When empty, the vhost is served over
+          plain HTTP only.
+        '';
+      };
+
+      auth = {
+        username = mkOption {
+          type = types.str;
+          default = "admin";
+          description = ''
+            Username the Webapp's bundled username/password sign-in provider
+            accepts. The matching password hash and the token-signing secret
+            are read from `environmentFile`; they are never stored in the Nix
+            store.
+          '';
+        };
+      };
+    };
+
     environmentFile = mkOption {
       type = types.path;
       description = ''
@@ -86,6 +129,36 @@ in
         `TELEGRAM_GROUP_ALLOWED_CHATS` here instead of declaring them in
         plain Nix options. Values set in the secret file override or
         complement the options above.
+
+        When `web.enable` is set, this file must also provision a Webapp
+        sign-in provider. A non-loopback `webapp.public_url` engages the
+        gateway's sign-in gate, and the Webapp refuses to start without a
+        provider. The current setup uses the bundled username/password
+        provider, whose username is `web.auth.username` (set in Nix) and
+        whose remaining secrets live here:
+
+          HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH=scrypt$...
+          HERMES_DASHBOARD_BASIC_AUTH_SECRET=<32+ random bytes>
+
+        Generate them with the standalone snippet below. It reproduces the
+        exact `scrypt$16384$8$1$<salt_b64>$<dk_b64>` format that hermes'
+        `plugins.dashboard_auth.basic.hash_password` emits, so it does not need
+        hermes' Python environment:
+
+          PW='your-password' python3 - <<'PY'
+          import base64, hashlib, os, secrets
+          salt = secrets.token_bytes(16)
+          dk = hashlib.scrypt(
+              os.environ['PW'].encode(), salt=salt, n=2**14, r=8, p=1, dklen=32, maxmem=0)
+          print(
+              "scrypt$16384$8$1$"
+              + base64.b64encode(salt).decode()
+              + "$"
+              + base64.b64encode(dk).decode()
+          )
+          PY
+
+          openssl rand -base64 32
       '';
     };
 
@@ -121,25 +194,56 @@ in
           base_url = "https://openrouter.ai/api/v1";
           default = cfg.openrouter.model;
         };
+      }
+      // optionalAttrs cfg.web.enable {
+        webapp = {
+          enabled = true;
+          host = "127.0.0.1";
+          port = cfg.web.port;
+          public_url = "https://${cfg.web.domain}";
+        };
       };
 
-      environment = optionalAttrs cfg.telegram.enable (
-        { }
-        // optionalAttrs (cfg.telegram.allowedUsers != [ ]) {
-          TELEGRAM_ALLOWED_USERS = concatStringsSep "," cfg.telegram.allowedUsers;
-        }
-        // optionalAttrs (cfg.telegram.allowedChats != [ ]) {
-          TELEGRAM_ALLOWED_CHATS = concatStringsSep "," cfg.telegram.allowedChats;
-        }
-        // optionalAttrs (cfg.telegram.groupAllowedChats != [ ]) {
-          TELEGRAM_GROUP_ALLOWED_CHATS = concatStringsSep "," cfg.telegram.groupAllowedChats;
-        }
-        // optionalAttrs cfg.telegram.observeUnmentionedGroupMessages {
-          TELEGRAM_OBSERVE_UNMENTIONED_GROUP_MESSAGES = "true";
-        }
-      );
+      environment =
+        optionalAttrs cfg.telegram.enable (
+          { }
+          // optionalAttrs (cfg.telegram.allowedUsers != [ ]) {
+            TELEGRAM_ALLOWED_USERS = concatStringsSep "," cfg.telegram.allowedUsers;
+          }
+          // optionalAttrs (cfg.telegram.allowedChats != [ ]) {
+            TELEGRAM_ALLOWED_CHATS = concatStringsSep "," cfg.telegram.allowedChats;
+          }
+          // optionalAttrs (cfg.telegram.groupAllowedChats != [ ]) {
+            TELEGRAM_GROUP_ALLOWED_CHATS = concatStringsSep "," cfg.telegram.groupAllowedChats;
+          }
+          // optionalAttrs cfg.telegram.observeUnmentionedGroupMessages {
+            TELEGRAM_OBSERVE_UNMENTIONED_GROUP_MESSAGES = "true";
+          }
+        )
+        // optionalAttrs cfg.web.enable {
+          HERMES_DASHBOARD_BASIC_AUTH_USERNAME = cfg.web.auth.username;
+        };
 
       environmentFiles = [ cfg.environmentFile ];
+    };
+
+    services.nginx = mkIf cfg.web.enable {
+      enable = true;
+      virtualHosts.${cfg.web.domain} = {
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:${toString cfg.web.port}";
+          # /api/ws and /api/pty are WebSockets.
+          proxyWebsockets = true;
+          extraConfig = ''
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          '';
+        };
+      }
+      // optionalAttrs (cfg.web.acmeCertName != "") {
+        forceSSL = true;
+        useACMEHost = cfg.web.acmeCertName;
+      };
     };
   };
 }
