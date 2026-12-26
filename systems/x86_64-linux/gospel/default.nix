@@ -216,6 +216,7 @@
   ];
   nix.settings.allowed-users = [
     "forgejo-runner-gospel"
+    "hermes"
     "stream"
   ];
 
