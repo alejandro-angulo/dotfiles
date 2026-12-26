@@ -162,6 +162,21 @@ in
       '';
     };
 
+    extraPackages = mkOption {
+      type = types.listOf types.package;
+      default = [ ];
+      example = lib.literalExpression "[ pkgs.forgejo-cli ]";
+      description = ''
+        Extra packages placed on the agent's PATH. The upstream module adds
+        them to both the gateway service PATH and the `hermes` user's own
+        profile, so the bot can run these tools without them going into
+        `environment.systemPackages`.
+
+        Note: all agents multiplexed on this one gateway run as the `hermes`
+        user and share this PATH, so this is per-user, not per-agent.
+      '';
+    };
+
     addToSystemPackages = mkOption {
       type = types.bool;
       default = true;
@@ -187,7 +202,7 @@ in
 
     services.hermes-agent = {
       enable = true;
-      inherit (cfg) addToSystemPackages;
+      inherit (cfg) addToSystemPackages extraPackages;
 
       settings = {
         model = {

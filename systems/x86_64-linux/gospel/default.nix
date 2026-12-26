@@ -68,6 +68,7 @@
         enable = true;
         acmeCertName = "kilonull.com";
       };
+      extraPackages = [ pkgs.forgejo-cli ];
     };
 
     hardware.audio.enable = true;
