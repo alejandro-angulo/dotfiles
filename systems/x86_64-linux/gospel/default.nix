@@ -272,37 +272,22 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
-    pavucontrol
     cachix
-    nixos-generators
-    # config.nur.repos.mic92.yubikey-touch-detector
-
-    cryptsetup
-    paperkey
-
     chromium
-
-    unzip
-    p7zip
-    nix-index
-
-    vlc
-    prusa-slicer
+    cntr
+    cryptsetup
     esptool
     minicom
-    signal-desktop
     ncdu
-
-    cntr
-
-    bundler
-    bundix
+    nix-index
     nix-output-monitor
-
-    iw
-    zoom-us
-
-    tridactyl-native
+    nixos-generators
+    p7zip
+    paperkey
+    pavucontrol
+    prusa-slicer
+    unzip
+    vlc
   ];
 
   # TODO: configure xdg portal with home-manager (it's broken rn)
