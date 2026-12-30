@@ -76,12 +76,10 @@
 
       neovimOverlay = import ./overlays/neovim { inherit (inputs) nixvim; };
       signalDesktopOverlay = import ./overlays/signal-desktop { };
-      kernelModuleSigningOverlay = import ./overlays/kernel-module-signing { };
       defaultOverlay = lib.composeManyExtensions [
         packageOverlay
         neovimOverlay
         signalDesktopOverlay
-        kernelModuleSigningOverlay
       ];
 
       collectDefaultModules =
