@@ -231,6 +231,20 @@ in
 
     services.nginx = {
       enable = true;
+      # The upstream frigate module (services/video/frigate.nix) assigns
+      # `checkConfig.skips` outright, clobbering the nginx module's default skip
+      # list (which includes `default_server_flag`). With several vhosts on one
+      # listen socket, gixy then rejects the config and the build fails.
+      # Upstream fix: https://github.com/NixOS/nixpkgs/pull/608178 makes the list
+      # merge instead of replace. Until that lands in our nixpkgs input, restore
+      # the intended defaults plus frigate's own entry by force.
+      checkConfig.skips = lib.mkForce [
+        "default_server_flag"
+        "try_files_is_evil_too"
+        "proxy_buffering_off"
+        "ssl_ecdh_curve"
+        "proxy_set_header_redefinition"
+      ];
       virtualHosts.${cfg.hostname} = {
         locations."/ws" = {
           proxyWebsockets = true;
