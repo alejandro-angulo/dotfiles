@@ -25,8 +25,8 @@
 
     nixvim.url = "git+https://git.alejandr0angul0.dev/alejandro-angulo/nixvim-config?ref=main";
 
-    devenv.url = "github:cachix/devenv";
-    devenv.inputs.nixpkgs.follows = "nixpkgs";
+    git-hooks.url = "github:cachix/git-hooks.nix";
+    git-hooks.inputs.nixpkgs.follows = "nixpkgs";
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
     # hermes-agent's pm-packages.nix overrides patchelf with the upstream
@@ -220,13 +220,20 @@
     flake-parts.lib.mkFlake { inherit inputs; } (
       { config, ... }:
       {
+        imports = [ inputs.git-hooks.flakeModule ];
+
         systems = [
           "x86_64-linux"
           "aarch64-linux"
         ];
 
         perSystem =
-          { system, pkgs, ... }:
+          {
+            config,
+            system,
+            pkgs,
+            ...
+          }:
           {
             _module.args.pkgs = import inputs.nixpkgs {
               inherit system;
@@ -236,11 +243,17 @@
 
             packages = packageDefinitions pkgs;
 
-            devShells.default = inputs.devenv.lib.mkShell {
-              inherit inputs pkgs;
-              modules = [
-                ./devenv.nix
-              ];
+            devShells.default = config.pre-commit.devShell;
+
+            pre-commit.settings.hooks = {
+              trim-trailing-whitespace.enable = true;
+              end-of-file-fixer.enable = true;
+              check-yaml.enable = true;
+              check-added-large-files = {
+                enable = true;
+                excludes = [ ".*\\.png$" ];
+              };
+              nixfmt.enable = true;
             };
           };
 

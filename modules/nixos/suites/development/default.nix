@@ -18,7 +18,7 @@ in
       awscli2
       direnv
       git
-      pre-commit
+      prek
       vim
     ];
   };

@@ -1,0 +1,22 @@
+name: Lint
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container:
+      image: node:25
+      volumes:
+        - "/nix:/nix"
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Run linters and formatters
+        run: |
+          nix --extra-experimental-features nix-command --extra-experimental-features flakes \
+            build .#checks.x86_64-linux.pre-commit
