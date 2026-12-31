@@ -14,7 +14,6 @@ jobs:
       volumes:
         - "/nix:/nix"
     outputs:
-      carbon_success: ${{ steps.set-output.outputs.carbon_success }}
       framework_success: ${{ steps.set-output.outputs.framework_success }}
       git_success: ${{ steps.set-output.outputs.git_success }}
       gospel_success: ${{ steps.set-output.outputs.gospel_success }}
@@ -22,7 +21,6 @@ jobs:
     strategy:
       matrix:
         system:
-          - "carbon"
           - "framework"
           - "git"
           - "gospel"
