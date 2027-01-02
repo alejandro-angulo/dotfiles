@@ -74,6 +74,8 @@
     networkmanager.enable = true; # Enables wireless support via wpa_supplicant.
   };
 
+  programs.nm-applet.enable = true;
+
   # This service is problematic
   # See: https://github.com/NixOS/nixpkgs/issues/180175
   systemd.services.NetworkManager-wait-online.enable = false;
