@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  lib,
   ...
 }:
 {
@@ -37,6 +36,12 @@
     services.openssh = {
       enable = true;
       allowCD = true;
+    };
+    services.agent-user = {
+      enable = true;
+      authorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC3rilc4ome5S4v+04BcPiBmcWo8HY1slefUWGVMJXHu"
+      ];
     };
     services.nextcloud = {
       enable = true;
